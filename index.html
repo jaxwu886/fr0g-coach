@@ -200,8 +200,9 @@ function createRibbit(ctx, t, freq, dur) {
   o.start(t); o.stop(t + dur); l.start(t); l.stop(t + dur);
 }
 
-function ribbits(n) {
+async function ribbits(n) {
   const ctx = getCtx();
+  try { await ctx.resume(); } catch(e) {}
   for (let i = 0; i < n; i++)
     createRibbit(ctx, ctx.currentTime + i * 0.15, 260 + Math.random() * 120, 0.1 + Math.random() * 0.06);
 }
@@ -226,16 +227,19 @@ function speak(id) {
   ribbits(2);
 
   function finish() {
-    ribbits(3);
+    // 延迟 200ms 让手机 audio session 从语音合成里释放出来
     setTimeout(() => {
-      speaking = false;
-      frame.classList.remove("active");
-      document.getElementById("voiceWave").classList.remove("active");
-      btn.classList.remove("active");
-      btn.querySelector(".label").textContent = "▸ " + btn.querySelector(".label").textContent.replace(/^[▸🐸] /u, "");
-      document.querySelectorAll(".tactic-btn").forEach(b => b.disabled = false);
-      status.textContent = "[ 点击战术指令 ]";
-    }, 500);
+      ribbits(3);
+      setTimeout(() => {
+        speaking = false;
+        frame.classList.remove("active");
+        document.getElementById("voiceWave").classList.remove("active");
+        btn.classList.remove("active");
+        btn.querySelector(".label").textContent = "▸ " + btn.querySelector(".label").textContent.replace(/^[▸🐸] /u, "");
+        document.querySelectorAll(".tactic-btn").forEach(b => b.disabled = false);
+        status.textContent = "[ 点击战术指令 ]";
+      }, 600);
+    }, 200);
   }
 
   setTimeout(() => {
